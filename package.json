@@ -1,0 +1,12 @@
+{
+  "name": "huaweiyun-dify-solution-demo",
+  "version": "1.0.0",
+  "description": "华为云 Dify 一键部署解决方案实践页面，带前后端服务示例，端口 5050。",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

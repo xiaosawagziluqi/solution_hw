@@ -1,0 +1,1637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>华为云实践平台 - Dify 一键部署</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --ali-bg: #f2f3f5;
+      --ali-border: #e5e6eb;
+      --ali-text: #1d2129;
+      --ali-text-sub: #4e5969;
+      --ali-primary: #1677ff;
+      --ali-orange: #ff6a00;
+      --ali-radius: 2px;
+      --hw-red: #c7000b;
+      --hw-blue: #0b5cff;
+      --header-height: 48px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--ali-bg);
+      color: var(--ali-text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .ali-header {
+      height: var(--header-height);
+      background: #ffffff;
+      border-bottom: 1px solid var(--ali-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hw-logo {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+    }
+
+    .hw-logo-icon {
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, #d7000f, #b8000d);
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      color: var(--ali-text-sub);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .breadcrumb span {
+      margin: 0 4px;
+      color: #c9cdd4;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--ali-text-sub);
+    }
+
+    .user-btn {
+      height: 28px;
+      padding: 0 12px;
+      background: #f2f3f5;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    /* Main Layout */
+    .ali-main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Guidebook */
+    .guide-pane {
+      width: 400px;
+      min-width: 300px;
+      max-width: 600px;
+      display: flex;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .guide-sidebar-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 32px;
+      background: #f7f8fa;
+      border-right: 1px solid var(--ali-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 20px;
+      z-index: 5;
+    }
+
+    .vertical-text {
+      writing-mode: vertical-rl;
+      font-size: 13px;
+      color: var(--ali-text-sub);
+      letter-spacing: 2px;
+      margin-bottom: 30px;
+      cursor: pointer;
+    }
+
+    .vertical-text.active {
+      color: var(--hw-blue);
+      font-weight: 600;
+    }
+
+    .guide-content {
+      flex: 1;
+      padding: 20px 20px 80px 52px;
+      overflow-y: auto;
+    }
+
+    .guide-title {
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--ali-text);
+    }
+
+    .guide-toc {
+      margin-bottom: 24px;
+    }
+
+    .toc-item {
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--ali-text-sub);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: var(--ali-radius);
+      transition: all 0.2s;
+    }
+
+    .toc-item:hover {
+      background: #f2f3f5;
+    }
+
+    .toc-item.active {
+      background: #f2f3f5;
+      color: var(--ali-text);
+      font-weight: 600;
+    }
+
+    .toc-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d9d9d9;
+    }
+
+    .toc-item.active .toc-dot {
+      background: var(--ali-orange);
+      box-shadow: 0 0 0 2px rgba(255, 106, 0, 0.2);
+    }
+
+    .step-content {
+      display: block;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #f2f3f5;
+      transition: all 0.3s;
+      opacity: 1;
+    }
+
+    .step-content:last-child {
+      border-bottom: none;
+    }
+
+    .step-content.active {
+      opacity: 1;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      background: #f2f3f5;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--ali-text-sub);
+    }
+
+    .step-desc {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--ali-text-sub);
+      margin-bottom: 16px;
+    }
+
+    .step-img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin-top: 12px;
+      border-radius: 4px;
+      border: 1px solid #e5e6eb;
+      cursor: zoom-in;
+    }
+
+    .step-image-block {
+      margin: 12px 0 18px;
+      padding: 10px;
+      border: 1px solid #e5e6eb;
+      border-radius: 4px;
+      background: #fff;
+    }
+
+    .step-image-title {
+      font-size: 13px;
+      color: #4e5969;
+      margin-bottom: 8px;
+    }
+
+    .guide-link {
+      color: var(--hw-blue);
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      border-bottom: 1px dashed transparent;
+      transition: border-bottom 0.2s;
+    }
+
+    .guide-link:hover {
+      border-bottom-color: var(--hw-blue);
+    }
+
+    .guide-footer {
+      position: absolute;
+      bottom: 0;
+      left: 32px;
+      right: 0;
+      height: 64px;
+      border-top: 1px solid var(--ali-border);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 20px;
+      z-index: 10;
+    }
+
+    .progress-container {
+      height: 2px;
+      background: #f2f3f5;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--ali-orange);
+      width: 25%;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .footer-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .guide-footer .btn {
+      font-size: 14px;
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 16px;
+      font-size: 13px;
+      border-radius: var(--ali-radius);
+      border: 1px solid var(--ali-border);
+      background: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      color: var(--ali-text);
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--hw-blue);
+      color: var(--hw-blue);
+    }
+
+    .btn-primary {
+      background: var(--hw-blue);
+      border-color: var(--hw-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #004ee0;
+      border-color: #004ee0;
+      color: #ffffff;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Resizer Splitter */
+    .resizer {
+      width: 4px;
+      cursor: col-resize;
+      background: transparent;
+      transition: background 0.2s;
+      position: relative;
+      z-index: 20;
+    }
+
+    .resizer:hover, .resizer.dragging {
+      background: var(--hw-blue);
+    }
+
+    .resizer::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: -2px; right: -2px;
+    }
+
+    .control-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 16px;
+      background: var(--ali-bg);
+      min-width: 600px;
+    }
+
+    /* Initial Solution Header (Screenshot 1) */
+    .solution-header {
+      background: #ffffff;
+      border: 1px solid var(--ali-border);
+      padding: 24px;
+      margin-bottom: 16px;
+      border-radius: var(--ali-radius);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .solution-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--ali-text);
+    }
+
+    .solution-meta {
+      font-size: 13px;
+      color: var(--ali-text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .meta-label {
+      color: #86909c;
+      width: 80px;
+      flex-shrink: 0;
+    }
+
+    .meta-value {
+      color: var(--ali-text);
+      line-height: 1.5;
+    }
+
+    .meta-value a {
+      color: var(--hw-blue);
+      text-decoration: none;
+    }
+
+    .start-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .agreement-check {
+      font-size: 13px;
+      color: var(--ali-text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .agreement-check input {
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* Browser Shell (Screenshot 3/4) */
+    .browser-shell {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid var(--ali-border);
+      border-radius: var(--ali-radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .shell-tabs {
+      display: flex;
+      background: #f7f8fa;
+      border-bottom: 1px solid #e5e6eb;
+      overflow-x: auto;
+      scrollbar-width: none;
+      align-items: center;
+    }
+    .shell-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .new-tab-btn {
+      padding: 0 12px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #86909c;
+      font-size: 20px;
+      border-right: 1px solid #e5e6eb;
+      transition: all 0.2s;
+    }
+    .new-tab-btn:hover {
+      background: #e5e6eb;
+      color: var(--hw-blue);
+    }
+    .shell-tab {
+      padding: 0 12px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      background: #f2f3f5;
+      border-right: 1px solid #e5e6eb;
+      cursor: pointer;
+      font-size: 12px;
+      color: #4e5969;
+      position: relative;
+      user-select: none;
+      min-width: 80px;
+      max-width: 180px;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    /* URL Input for New Tab */
+    .url-input-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      background: #f7f8fa;
+      padding: 40px;
+    }
+    .url-input-box {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      gap: 10px;
+      background: #fff;
+      padding: 8px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #e5e6eb;
+    }
+    .url-input-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .url-go-btn {
+      background: var(--hw-blue);
+      color: #fff;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .url-go-btn:hover {
+      opacity: 0.9;
+    }
+    .quick-links {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .quick-link-item {
+      padding: 6px 16px;
+      background: #fff;
+      border: 1px solid #e5e6eb;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #4e5969;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .quick-link-item:hover {
+      border-color: var(--hw-blue);
+      color: var(--hw-blue);
+    }
+    /* Embedded Home Styles (Directly in index.html) */
+    .embedded-home {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+    .embedded-home .top {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+    }
+    .embedded-home .badge {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .embedded-home .content {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .embedded-home .hint {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 12px;
+      color: #374151;
+    }
+    .embedded-home .hint i {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--hw-blue);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-style: normal;
+      font-size: 12px;
+      flex: none;
+    }
+    .embedded-home .grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .embedded-home .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      background: #fff;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #111827;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .embedded-home .btn:hover {
+      border-color: var(--hw-blue);
+      color: var(--hw-blue);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .embedded-home .rowtitle {
+      margin-top: 18px;
+      color: #6b7280;
+      font-size: 12px;
+    }
+    .embedded-home .history {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .shell-tab.active {
+      background: #fff;
+      color: var(--hw-blue);
+      font-weight: 600;
+    }
+    .shell-tab.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--hw-blue);
+    }
+    .tab-actions {
+      display: flex;
+      align-items: center;
+      margin-left: 8px;
+      gap: 4px;
+    }
+    .tab-close, .tab-popout {
+      font-size: 14px;
+      color: #86909c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+    .tab-close:hover, .tab-popout:hover {
+      background: #e5e6eb;
+      color: #1d2129;
+    }
+    .tab-popout {
+      font-size: 12px;
+      margin-top: -1px;
+    }
+
+    /* Fast Login UI */
+    .fast-login-btn {
+      width: 100%;
+      height: 36px;
+      background: #f2f3f5;
+      border: 1px solid #e5e6eb;
+      color: #4e5969;
+      font-size: 13px;
+      border-radius: 4px;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .fast-login-btn:hover {
+      background: #e5e6eb;
+      border-color: #c9cdd4;
+    }
+
+    /* Solution Content Grid */
+    .solution-content {
+      display: flex;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .content-left {
+      flex: 1;
+    }
+    .content-right {
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .solution-section {
+      margin-bottom: 32px;
+    }
+    .section-subtitle {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1d2129;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid var(--hw-blue);
+    }
+    .advantage-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .advantage-item {
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      background: #f7f8fa;
+      border-radius: 4px;
+    }
+    .advantage-icon {
+      font-size: 24px;
+    }
+    .advantage-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .advantage-desc {
+      font-size: 12px;
+      color: #4e5969;
+    }
+    .resource-card, .related-docs {
+      background: #fff;
+      border: 1px solid #e5e6eb;
+      border-radius: 4px;
+      padding: 16px;
+    }
+    .card-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f2f3f5;
+    }
+    .resource-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .res-name { color: #86909c; }
+    .res-spec { color: #1d2129; font-weight: 500; }
+    .doc-link {
+      font-size: 12px;
+      color: var(--hw-blue);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .doc-link:hover { text-decoration: underline; }
+    .faq-item {
+      margin-bottom: 16px;
+    }
+    .faq-q { font-weight: 600; font-size: 13px; color: #1d2129; margin-bottom: 4px; }
+    .faq-a { font-size: 12px; color: #4e5969; }
+
+    .shell-content {
+      flex: 1;
+      position: relative;
+    }
+
+    .tab-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: #fff;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .tab-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Login Modal (Screenshot 2) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+
+    .login-modal {
+      width: 800px;
+      height: 480px;
+      background: #ffffff;
+      display: flex;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .modal-close {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      cursor: pointer;
+      font-size: 24px;
+      color: #86909c;
+      z-index: 10;
+      line-height: 1;
+    }
+
+    .login-left {
+      width: 340px;
+      border-right: 1px solid var(--ali-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 40px;
+      background: #fcfcfc;
+    }
+
+    .login-qr-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      color: var(--ali-text);
+    }
+
+    .qr-placeholder {
+      width: 180px;
+      height: 180px;
+      background: #ffffff;
+      border: 1px solid var(--ali-border);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .qr-placeholder::before {
+      content: "扫码登录";
+      font-size: 12px;
+      color: #c9cdd4;
+    }
+
+    .qr-tip {
+      font-size: 12px;
+      color: var(--ali-text-sub);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .login-right {
+      flex: 1;
+      padding: 60px 50px;
+    }
+
+    .login-tabs {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--ali-border);
+    }
+
+    .login-tab {
+      padding-bottom: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      position: relative;
+      color: var(--ali-text-sub);
+    }
+
+    .login-tab.active {
+      color: var(--hw-blue);
+      font-weight: 600;
+    }
+
+    .login-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--hw-blue);
+    }
+
+    .login-form input {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--ali-border);
+      border-radius: var(--ali-radius);
+      padding: 0 14px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .login-form input:focus {
+      outline: none;
+      border-color: var(--hw-blue);
+    }
+
+    .login-btn {
+      width: 100%;
+      height: 40px;
+      background: var(--hw-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--ali-radius);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+
+    .login-btn:hover {
+      background: #004ee0;
+    }
+
+    .login-links {
+      margin-top: 20px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .login-links a {
+      color: var(--ali-text-sub);
+      text-decoration: none;
+    }
+
+    .login-links a:hover {
+      color: var(--hw-blue);
+    }
+
+    .records-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .records-panel.active {
+      display: block;
+    }
+
+    .record-list {
+      margin-top: 12px;
+      border: 1px solid #e5e6eb;
+      border-radius: 4px;
+      background: #fff;
+      max-height: calc(100vh - 260px);
+      overflow-y: auto;
+    }
+
+    .record-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f2f3f5;
+    }
+
+    .record-item:last-child {
+      border-bottom: none;
+    }
+
+    .record-time {
+      font-size: 13px;
+      color: #86909c;
+      margin-bottom: 4px;
+    }
+
+    .record-action {
+      font-size: 14px;
+      color: #1d2129;
+      line-height: 1.5;
+    }
+
+    .record-empty {
+      padding: 16px 12px;
+      font-size: 14px;
+      color: #86909c;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 3000;
+      cursor: zoom-out;
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Utils */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="ali-header">
+    <div class="header-left">
+      <div class="hw-logo">
+        <div class="hw-logo-icon"></div>
+        华为云实践平台
+      </div>
+      <div class="breadcrumb">
+        技术解决方案 <span>/</span> Dify 一键部署 <span>/</span> 在线部署
+      </div>
+    </div>
+    <div class="header-right">
+      <span>帮助文档</span>
+      <span>常见问题</span>
+      <div class="user-btn" onclick="tryStartLab()">未登录</div>
+    </div>
+  </header>
+
+  <main class="ali-main">
+    <aside class="guide-pane" id="guide-pane">
+      <div class="guide-sidebar-label">
+        <div class="vertical-text active" id="guide-tab-btn" onclick="switchGuideTab('guide')">操作手册</div>
+        <div class="vertical-text" id="record-tab-btn" onclick="switchGuideTab('records')">实践记录</div>
+      </div>
+      <div class="guide-content">
+        <div id="guide-panel">
+          <h1 class="guide-title">快速搭建 Dify-LLM 应用开发平台</h1>
+          <div class="guide-toc">
+            <div class="toc-item active" data-step="0">
+              <span class="toc-dot"></span> 1. 方案概述与应用场景
+            </div>
+            <div class="toc-item" data-step="1">
+              <span class="toc-dot"></span> 2. 方案架构（社区版单机部署）
+            </div>
+            <div class="toc-item" data-step="2">
+              <span class="toc-dot"></span> 3. 部署资源准备
+            </div>
+            <div class="toc-item" data-step="3">
+              <span class="toc-dot"></span> 4. 一键部署流程
+            </div>
+            <div class="toc-item" data-step="4">
+              <span class="toc-dot"></span> 5. platform 访问验证与约束限制
+            </div>
+          </div>
+
+          <div class="guide-steps">
+            <div class="step-content active" id="step-0">
+            <div class="step-title"><span class="step-num">1</span>方案概述与应用场景</div>
+            <div class="step-desc">
+              该解决方案帮助您快速部署单机版 Dify LLM 应用开发平台。Dify 是一款开源的大语言模型（LLM）应用开发平台，融合了后端即服务（Backend as Service）和 LLMOps 理念。
+            </div>
+            <div class="step-desc">
+              <strong>主要应用场景：</strong><br>
+              • <strong>快速搭建：</strong> 开发者可以快速搭建生产级的生成式 AI 应用。<br>
+              • <strong>知识库管理：</strong> 支持挂载华为云对象存储服务 OBS 桶。<br>
+              • <strong>RAG 增强：</strong> 通过整合各种模型，提升问答系统的准确性。
+            </div>
+            <div class="step-desc">
+              <span class="guide-link" onclick="openTab('方案详情', 'https://www.huaweicloud.com/solution/implementations/building-a-dify-llm-application-development-platform.html')">查看官方方案详情 &gt;</span>
+            </div>
+          </div>
+
+          <div class="step-content" id="step-1">
+            <div class="step-title"><span class="step-num">2</span>方案架构（社区版单机部署）</div>
+            <div class="step-desc">
+              本方案专为轻量化、低成本实验设计，核心架构组件如下：
+            </div>
+            <div class="step-image-block">
+              <div class="step-image-title">社区版单机部署架构图</div>
+              <img src="architecture.png" alt="社区版单机部署架构图" class="step-img" data-enlargeable="true">
+            </div>
+            <div class="step-desc">
+              <strong>资源清单：</strong><br>
+              • 1台 Flexus云服务器X（FlexusX）<br>
+              • 1个 弹性公网IP EIP<br>
+              • 1个 安全组（预设 80/443/22 端口）
+            </div>
+            <div class="step-desc">
+              <span class="guide-link" onclick="openTab('架构文档', 'https://support.huaweicloud.com/dify-aislt/dify_01.html')">查看官方架构说明 &gt;</span>
+            </div>
+          </div>
+
+          <div class="step-content" id="step-2">
+            <div class="step-title"><span class="step-num">3</span>部署资源准备</div>
+            <div class="step-desc">
+              在正式开始一键部署前，请确保您的华为云账号满足以下前置条件：
+            </div>
+            <div class="step-desc" style="background:#fff7e6; padding:12px; border:1px solid #ffd591; border-radius:4px; font-size:12px; color:#ad4e00;">
+              <strong>重要提示：</strong><br>
+              1. <strong>实名认证：</strong> 必须完成华为云账号实名认证。<br>
+              2. <strong>账户余额：</strong> 账户余额需充足，建议 100 元以上（支持按需计费）。<br>
+              3. <strong>权限确认：</strong> 如果使用 IAM 用户，请确保拥有 <strong>rf_admin_trust</strong> 委托。
+            </div>
+            <div class="step-desc" style="margin-top:16px;">
+              <strong>操作步骤：</strong><br>
+              1. 登录华为云并完成 <span class="guide-link" onclick="openTab('实名认证', 'https://account.huaweicloud.com/usercenter/#/accountindex/authInfo')">实名认证</span>。<br>
+              2. 在 <span class="guide-link" onclick="openTab('费用中心', 'https://usercenter.huaweicloud.com/billing/#/billing/order/list')">费用中心</span> 确认余额。
+            </div>
+          </div>
+
+          <div class="step-content" id="step-3">
+            <div class="step-title"><span class="step-num">4</span>一键部署流程</div>
+            <div class="step-desc">
+              通过本实践的一键部署功能，您可以自动化完成云资源的创建与 Dify 环境的初始化。
+            </div>
+            <div class="step-desc">
+              <strong>详细步骤：</strong><br>
+              1. 点击右侧操作区的 <span class="guide-link" onclick="openTab('一键部署', 'https://console.huaweicloud.com/unibuy-flexus/?region=cn-north-4#/buy/flexusMix/iqa-new')">一键部署</span> 按钮。<br>
+              2. <strong>规格选择：</strong> 建议选择 2核4G 或更高配置以获得流畅体验。<br>
+              3. <strong>确认参数：</strong> 镜像默认已选中 Dify 社区单机版。<br>
+              4. <strong>立即支付：</strong> 完成订单支付，系统将自动进入资源初始化状态。
+            </div>
+          </div>
+
+            <div class="step-content" id="step-4">
+              <div class="step-title"><span class="step-num">5</span>平台访问验证与约束限制</div>
+              <div class="step-desc">
+                部署完成后，您可以直接通过公网访问您的 Dify 平台进行 AI 应用开发。
+              </div>
+              <div class="step-desc">
+                <strong>部署状态确认：</strong><br>
+                1. 在 <span class="guide-link" onclick="openTab('RFS 控制台', 'https://console.huaweicloud.com/rf/')">资源编排服务 RFS</span> 中打开本次部署栈详情。<br>
+                2. 查看资源是否已部署完毕。
+              </div>
+              <div class="step-image-block">
+                <div class="step-image-title">图16：部署状态确认参考图</div>
+                <img src="16.png" alt="部署状态确认参考图" class="step-img" data-enlargeable="true">
+              </div>
+              <div class="step-desc">
+                <strong>访问方式：</strong><br>
+                1. 在 <span class="guide-link" onclick="openTab('RFS 控制台', 'https://console.huaweicloud.com/rf/')">资源编排服务 RFS</span> 中打开本次部署栈详情。<br>
+                2. 进入 <strong>事件标签页</strong> 查看输出信息中的公网访问 IP。<br>
+                3. 浏览器访问：<code>http://&lt;EIP&gt;</code>。<br>
+                4. 首次登录请设置管理员账号及密码。
+              </div>
+              <div class="step-image-block">
+                <div class="step-image-title">图17：事件标签页与公网访问参考图</div>
+                <img src="17.png" alt="事件标签页与公网访问参考图" class="step-img" data-enlargeable="true">
+              </div>
+              <div class="step-desc" style="background:#fff1f0; padding:12px; border:1px solid #ffa39e; border-radius:4px; font-size:13px; color:#cf1322;">
+                <strong>约束限制：</strong><br>
+                • 账号不能处于欠费或冻结状态。<br>
+                • 镜像版本受发布时间限制，后续升级需手动执行 Docker Compose 命令。
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="records-panel" id="records-panel">
+          <h1 class="guide-title">实践记录</h1>
+          <div id="record-list" class="record-list"></div>
+        </div>
+      </div>
+      <footer class="guide-footer">
+        <div class="progress-container">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="footer-btns">
+          <button class="btn" id="prev-btn" disabled>上一步</button>
+          <button class="btn" id="next-btn">下一步</button>
+        </div>
+      </footer>
+    </aside>
+
+    <div class="resizer" id="resizer"></div>
+
+    <section class="control-pane">
+      <div id="initial-view">
+        <div class="solution-header">
+          <div class="breadcrumb">
+            技术解决方案 <span>/</span> Dify 一键部署 <span>/</span> 在线部署
+          </div>
+          <h2 class="solution-title">【部署教程】快速搭建 Dify-LLM 应用开发平台</h2>
+          <div class="solution-meta">
+            <div class="meta-row">
+              <span class="meta-label">包含云产品</span>
+              <span class="meta-value">
+                <span class="guide-link" onclick="openTab('FlexusX', 'https://www.huaweicloud.com/product/flexus-x.html')">Flexus云服务器X</span>、
+                <span class="guide-link" onclick="openTab('VPC', 'https://www.huaweicloud.com/product/vpc.html')">虚拟私有云 VPC</span>、
+                <span class="guide-link" onclick="openTab('EIP', 'https://www.huaweicloud.com/product/eip.html')">弹性公网 IP</span>
+              </span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">方案费用</span>
+              <span class="meta-value">按需计费，预计 1.52元/小时（具体以购买页为准）</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">注意事项</span>
+              <span class="meta-value">1. 开始实操前，请完成 <span class="guide-link" onclick="openTab('实名认证', 'https://account.huaweicloud.com/usercenter/#/accountindex/authInfo')">实名认证</span>。 2. 本方案涉及付费资源。</span>
+            </div>
+          </div>
+          <div class="start-actions">
+            <button class="btn btn-primary" style="height: 36px; padding: 0 32px;" onclick="tryStartLab()">开始实操</button>
+            <label class="agreement-check">
+              <input type="checkbox" id="agreement"> 我已阅读并同意 <a href="#" style="color: var(--hw-blue);">《华为云实践平台服务协议》</a>
+            </label>
+          </div>
+        </div>
+
+        <div class="solution-content">
+          <div class="content-left">
+            <section class="solution-section">
+              <h3 class="section-subtitle">方案简介</h3>
+              <p class="section-text">
+                Dify 是一款开源的大语言模型（LLM）应用开发平台。它融合了 Backend as Service 和 LLMOps 的理念，使开发者可以快速搭建生产级的生成式 AI 应用。本方案通过华为云 Flexus云服务器X 实例，实现 Dify 社区版的一键部署与运行。
+              </p>
+            </section>
+
+            <section class="solution-section">
+              <h3 class="section-subtitle">方案优势</h3>
+              <div class="advantage-list">
+                <div class="advantage-item">
+                  <div class="advantage-icon">🚀</div>
+                  <div class="advantage-info">
+                    <div class="advantage-title">极简部署</div>
+                    <div class="advantage-desc">自动化脚本完成 Docker 环境及 Dify 容器组安装，开箱即用。</div>
+                  </div>
+                </div>
+                <div class="advantage-item">
+                  <div class="advantage-icon">💰</div>
+                  <div class="advantage-info">
+                    <div class="advantage-title">高性价比</div>
+                    <div class="advantage-desc">基于 FlexusX 实例，提供高性能的同时大幅降低实验成本。</div>
+                  </div>
+                </div>
+                <div class="advantage-item">
+                  <div class="advantage-icon">🛠️</div>
+                  <div class="advantage-info">
+                    <div class="advantage-title">灵活扩展</div>
+                    <div class="advantage-desc">支持后续平滑迁移至 CCE 容器集群或对接 OBS 知识库。</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="solution-section">
+              <h3 class="section-subtitle">常见问题</h3>
+              <div class="faq-list">
+                <div class="faq-item">
+                  <div class="faq-q">Q: 部署完成后如何访问？</div>
+                  <div class="faq-a">A: 在 ECS 控制台获取弹性公网 IP，在浏览器输入 http://EIP 即可进入 Dify 控制台。</div>
+                </div>
+                <div class="faq-item">
+                  <div class="faq-q">Q: 账号余额不足怎么办？</div>
+                  <div class="faq-a">A: 请前往华为云费用中心进行充值，建议保留 100 元以上余额以支持按需计费。</div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="content-right">
+            <div class="resource-card">
+              <div class="card-title">实验资源配置</div>
+              <div class="resource-item">
+                <span class="res-name">Flexus云服务器X</span>
+                <span class="res-spec">2核 4G | 100GB 云硬盘</span>
+              </div>
+              <div class="resource-item">
+                <span class="res-name">弹性公网 IP</span>
+                <span class="res-spec">按带宽计费 | 5M</span>
+              </div>
+              <div class="resource-item">
+                <span class="res-name">虚拟私有云 VPC</span>
+                <span class="res-spec">默认配置</span>
+              </div>
+              <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #e5e6eb; font-size: 12px; color: #86909c;">
+                * 资源将在实操开始后自动引导购买
+              </div>
+            </div>
+            
+            <div class="related-docs">
+              <div class="card-title">相关文档</div>
+              <div class="doc-link" onclick="openTab('FlexusX介绍', 'https://www.huaweicloud.com/product/flexus-x.html')">FlexusX 产品文档</div>
+              <div class="doc-link" onclick="openTab('OBS挂载指南', 'https://support.huaweicloud.com/dify-aislt/dify_01.html')">Dify 挂载 OBS 指南</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="browser-shell hidden" id="browser-shell">
+        <div class="shell-tabs" id="tab-bar">
+          <div class="new-tab-btn" onclick="openNewTab()" title="新建空白页签">+</div>
+          <div class="shell-tab active" data-tab-id="home" onclick="switchTab('home')">
+            操作首页
+          </div>
+        </div>
+        <div class="shell-content" id="tab-content">
+          <div class="tab-panel active" id="panel-home">
+            <div class="embedded-home">
+              <div class="top">
+                <div style="font-weight:600; font-size:16px; color:#111827;">欢迎使用华为云 Dify 实践方案</div>
+                <div class="badge">当前区域: 华北-北京四 (cn-north-4)</div>
+              </div>
+              <div class="content">
+                <div class="hint">
+                  <i>i</i>
+                  <div style="font-size:13px">点击下方云产品快速进入对应的控制台，所有操作将在右侧新页签中打开，不会跳出当前 demo 环境。</div>
+                </div>
+                <div class="rowtitle">相关云产品控制台快速入口</div>
+                <div class="grid">
+                  <div class="btn" onclick="openTab('Dify 一键部署', 'https://console.huaweicloud.com/unibuy-flexus/?region=cn-north-4#/buy/flexusMix/iqa-new')">Dify 一键部署</div>
+                  <div class="btn" onclick="openTab('云服务器 ECS', 'https://console.huaweicloud.com/ecs/?region=cn-north-4#/ecs/manager/vmList/region/cn-north-4')">云服务器 ECS</div>
+                  <div class="btn" onclick="openTab('资源编排服务 RFS', 'https://console.huaweicloud.com/rf/')">资源编排服务 RFS</div>
+                </div>
+                <div class="rowtitle">历史记录</div>
+                <div class="history">
+                  <div class="btn" style="color:#6b7280" onclick="openTab('方案概览', 'https://www.huaweicloud.com/solution/implementations/building-a-dify-llm-application-development-platform.html')">方案概览</div>
+                  <div class="btn" style="color:#6b7280" onclick="openTab('一键部署', 'https://console.huaweicloud.com/unibuy-flexus/?region=cn-north-4#/buy/flexusMix/iqa-new')">一键部署</div>
+                  <div class="btn" style="color:#6b7280" onclick="openTab('ECS 控制台', 'https://console.huaweicloud.com/ecs/?region=cn-north-4#/ecs/manager/vmList/region/cn-north-4')">ECS 控制台</div>
+                  <div class="btn" style="color:#6b7280" onclick="openTab('RFS 控制台', 'https://console.huaweicloud.com/rf/')">RFS 控制台</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightbox-image" src="" alt="放大预览">
+  </div>
+
+  <script>
+    let currentStep = 0;
+    const totalSteps = 5;
+    const tabs = [{ id: 'home', title: '操作首页', url: '/embedded/home' }];
+    const records = [];
+    const recordList = document.getElementById('record-list');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightbox-image');
+
+    function addRecord(action, detail) {
+      const now = new Date();
+      const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+      records.unshift({ action, detail: detail || '', datetime: date + ' ' + time });
+      renderRecords();
+    }
+
+    function renderRecords() {
+      if (records.length === 0) {
+        recordList.innerHTML = '<div class="record-empty">暂无记录，请先执行右侧操作。</div>';
+        return;
+      }
+      recordList.innerHTML = records.map(item => `
+        <div class="record-item">
+          <div class="record-time">${item.datetime}</div>
+          <div class="record-action">${item.action}${item.detail ? '：' + item.detail : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function switchGuideTab(type) {
+      const guideBtn = document.getElementById('guide-tab-btn');
+      const recordBtn = document.getElementById('record-tab-btn');
+      const guidePanel = document.getElementById('guide-panel');
+      const recordsPanel = document.getElementById('records-panel');
+      if (type === 'records') {
+        guideBtn.classList.remove('active');
+        recordBtn.classList.add('active');
+        guidePanel.classList.add('hidden');
+        recordsPanel.classList.add('active');
+        addRecord('切换面板', '实践记录');
+      } else {
+        guideBtn.classList.add('active');
+        recordBtn.classList.remove('active');
+        guidePanel.classList.remove('hidden');
+        recordsPanel.classList.remove('active');
+      }
+    }
+
+    function updateGuide() {
+      document.querySelectorAll('.toc-item').forEach((item, idx) => {
+        item.classList.toggle('active', idx === currentStep);
+      });
+      document.querySelectorAll('.step-content').forEach((content, idx) => {
+        content.classList.toggle('active', idx === currentStep);
+      });
+      document.getElementById('prev-btn').disabled = currentStep === 0;
+      document.getElementById('next-btn').textContent = currentStep === totalSteps - 1 ? '完成实操' : '下一步';
+      document.getElementById('progress-bar').style.width = ((currentStep + 1) / totalSteps * 100) + '%';
+      const stepEl = document.getElementById('step-' + currentStep);
+      if (stepEl) stepEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function tryStartLab() {
+      if (confirm('确认开始实验？\n系统将进入 Dify 一键部署页面。')) {
+        document.getElementById('agreement').checked = true;
+        addRecord('点击开始实操', '用户确认进入实验');
+        doLogin();
+      }
+    }
+
+    function doLogin() {
+      document.getElementById('initial-view').classList.add('hidden');
+      document.getElementById('browser-shell').classList.remove('hidden');
+      document.querySelector('.user-btn').textContent = '华为云用户';
+      openTab('一键部署', 'https://console.huaweicloud.com/unibuy-flexus/?region=cn-north-4#/buy/flexusMix/iqa-new');
+    }
+
+    function openTab(title, url) {
+      document.getElementById('initial-view').classList.add('hidden');
+      document.getElementById('browser-shell').classList.remove('hidden');
+      if (title.includes('RFS') || url.includes('/rf/')) {
+        url = 'https://console.huaweicloud.com/rf/';
+      }
+      const existing = tabs.find(t => t.url === url);
+      if (existing) {
+        switchTab(existing.id);
+        addRecord('切换页签', title);
+        return;
+      }
+      const id = 'tab-' + Date.now();
+      tabs.push({ id, title, url });
+      const tabEl = document.createElement('div');
+      tabEl.className = 'shell-tab';
+      tabEl.id = 'tab-btn-' + id;
+      tabEl.innerHTML = `
+        ${title}
+        <span class="tab-actions">
+          <span class="tab-popout" onclick="popoutTab(event, '${url}')" title="在外部浏览器打开">↗</span>
+          <span class="tab-close" onclick="closeTab(event, '${id}')">&times;</span>
+        </span>
+      `;
+      tabEl.onclick = () => switchTab(id);
+      document.getElementById('tab-bar').appendChild(tabEl);
+      const panelEl = document.createElement('div');
+      panelEl.className = 'tab-panel';
+      panelEl.id = 'panel-' + id;
+      const isUnibuy = url.includes('unibuy-flexus');
+      const isRfs = url === 'https://console.huaweicloud.com/rf/';
+      const isConsole = url.includes('console.huaweicloud.com');
+      if (isConsole && !isUnibuy && !isRfs) {
+        const proxyUrl = `/proxy?url=${encodeURIComponent(url)}`;
+        panelEl.innerHTML = `<iframe class="tab-iframe" src="${proxyUrl}"></iframe>`;
+      } else {
+        panelEl.innerHTML = `<iframe class="tab-iframe" src="${url}"></iframe>`;
+      }
+      document.getElementById('tab-content').appendChild(panelEl);
+      switchTab(id);
+      addRecord('打开实验页签', title);
+    }
+
+    function popoutTab(event, url) {
+      event.stopPropagation();
+      window.open(url, '_blank');
+      addRecord('外部打开链接', url);
+    }
+
+    function openNewTab() {
+      const id = 'new-' + Date.now();
+      tabs.push({ id, title: '新页签', url: '/embedded/home' });
+      const tabEl = document.createElement('div');
+      tabEl.className = 'shell-tab';
+      tabEl.id = 'tab-btn-' + id;
+      tabEl.innerHTML = `
+        <span class="tab-title">新页签</span>
+        <span class="tab-actions">
+          <span class="tab-close" onclick="closeTab(event, '${id}')">&times;</span>
+        </span>
+      `;
+      tabEl.onclick = () => switchTab(id);
+      document.getElementById('tab-bar').appendChild(tabEl);
+      const panelEl = document.createElement('div');
+      panelEl.className = 'tab-panel';
+      panelEl.id = 'panel-' + id;
+      panelEl.innerHTML = document.getElementById('panel-home').innerHTML;
+      document.getElementById('tab-content').appendChild(panelEl);
+      switchTab(id);
+      addRecord('新建页签', '打开操作首页');
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.shell-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const btn = document.getElementById('tab-btn-' + id) || document.querySelector(`[data-tab-id="${id}"]`);
+      if (btn) btn.classList.add('active');
+      const panel = document.getElementById('panel-' + id);
+      if (panel) panel.classList.add('active');
+    }
+
+    function closeTab(event, id) {
+      event.stopPropagation();
+      const index = tabs.findIndex(t => t.id === id);
+      if (index === -1) return;
+      const tabEl = document.getElementById('tab-btn-' + id);
+      const panelEl = document.getElementById('panel-' + id);
+      const wasActive = tabEl.classList.contains('active');
+      tabEl.remove();
+      panelEl.remove();
+      tabs.splice(index, 1);
+      addRecord('关闭页签', id);
+      if (wasActive && tabs.length > 0) {
+        switchTab(tabs[tabs.length - 1].id);
+      }
+    }
+
+    function openLightbox(src) {
+      lightboxImage.src = src;
+      lightbox.classList.add('active');
+      addRecord('查看截图', src.split('/').pop());
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      lightboxImage.src = '';
+    }
+
+    window.openTab = openTab;
+    window.top.openTab = openTab;
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'openTab') openTab(event.data.title, event.data.url);
+    });
+
+    document.getElementById('prev-btn').onclick = () => {
+      if (currentStep > 0) {
+        currentStep--;
+        updateGuide();
+        addRecord('切换步骤', '第' + (currentStep + 1) + '步');
+      }
+    };
+
+    document.getElementById('next-btn').onclick = () => {
+      if (currentStep < totalSteps - 1) {
+        currentStep++;
+        updateGuide();
+        addRecord('切换步骤', '第' + (currentStep + 1) + '步');
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateGuide();
+      const resizer = document.getElementById('resizer');
+      const leftPane = document.getElementById('guide-pane');
+      let isDragging = false;
+      resizer.addEventListener('mousedown', () => {
+        isDragging = true;
+        resizer.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+        const overlay = document.createElement('div');
+        overlay.id = 'resize-overlay';
+        overlay.style.position = 'fixed';
+        overlay.style.top = '0';
+        overlay.style.left = '0';
+        overlay.style.right = '0';
+        overlay.style.bottom = '0';
+        overlay.style.zIndex = '9999';
+        document.body.appendChild(overlay);
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const newWidth = e.clientX - 32;
+        if (newWidth >= 300 && newWidth <= 600) leftPane.style.width = newWidth + 'px';
+      });
+      document.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        resizer.classList.remove('dragging');
+        document.body.style.cursor = 'default';
+        const overlay = document.getElementById('resize-overlay');
+        if (overlay) overlay.remove();
+      });
+      document.querySelectorAll('.toc-item').forEach(item => {
+        item.onclick = function() {
+          currentStep = parseInt(this.getAttribute('data-step'), 10);
+          updateGuide();
+          addRecord('点击目录步骤', this.textContent.trim());
+        };
+      });
+      document.querySelectorAll('[data-enlargeable="true"]').forEach(img => {
+        img.addEventListener('click', () => openLightbox(img.src));
+      });
+      lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && lightbox.classList.contains('active')) closeLightbox();
+      });
+      renderRecords();
+      addRecord('进入实验页面', '初始化完成');
+    });
+  </script>
+</body>
+</html>

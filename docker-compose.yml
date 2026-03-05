@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  huaweiyun-demo:
+    build: .
+    image: huaweiyun-dify-demo:latest
+    container_name: huaweiyun-demo
+    ports:
+      - "5050:5050"
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - PORT=5050
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
